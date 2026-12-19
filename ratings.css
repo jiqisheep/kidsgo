@@ -1,0 +1,108 @@
+#rating {
+  text-align: center;
+  margin: 17px 0 0;
+  padding: 14px 9px 12px;
+  background: #f0eaff url(images/confetti.svg) top center / 100% 68px no-repeat;
+  border-radius: 20px;
+}
+#question { margin: 0; font-size: 1.45rem; font-weight: 950; line-height: 1.2; letter-spacing: -.018em }
+.rating-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 2px 0 8px;
+  min-height: 28px;
+  color: #554778;
+  font-size: .96rem;
+  font-weight: 750;
+}
+#clear-rating {
+  position: relative;
+  padding: 0;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  color: #5831bc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#clear-rating::after { content: ""; position: absolute; inset: -8px 0 }
+.shapes { position: absolute }
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: 4px;
+}
+.scale label {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  cursor: pointer;
+  border-radius: 16px;
+  padding: 4px 0 6px;
+  border: 2px solid transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.scale label:nth-child(1) { --face: #ff8986; --edge: #f25367; --tilt: -7deg }
+.scale label:nth-child(2) { --face: #ffb15b; --edge: #f18028; --tilt: 5deg }
+.scale label:nth-child(3) { --face: #ffda53; --edge: #f6ac19; --tilt: -3deg }
+.scale label:nth-child(4) { --face: #56dfb3; --edge: #1dbb94; --tilt: 5deg }
+.scale label:nth-child(5) { --face: #b298ff; --edge: #8962e6; --tilt: -7deg }
+.scale input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.scale svg {
+  display: block;
+  width: min(100%, 67px);
+  fill: var(--ink);
+  pointer-events: none;
+  transform: rotate(var(--tilt));
+  transition: transform .2s ease-out;
+  filter: drop-shadow(0 3px 1px #371f6818);
+}
+.expression { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round }
+.scale b { font-size: 1.15rem; line-height: 1.2; margin-top: 4px; font-weight: 1000 }
+.scale span { font-size: .875rem; line-height: 1.25; letter-spacing: -.025em; font-weight: 800 }
+@media (hover: hover) {
+  .scale label:hover { background: #ffffff91 }
+  .scale label:hover svg { transform: translateY(-4px) scale(1.08) }
+}
+.scale label:has(:checked) {
+  border-color: var(--purple);
+  background: white;
+  box-shadow: 0 3px 0 #d2bfff;
+  color: #5625c5;
+}
+.scale label:has(:checked)::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--purple) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 9-10' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+.scale label:has(:focus-visible), dialog :is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+#clear-rating[hidden] { display: none }
+@media (prefers-reduced-motion: no-preference) {
+  .scale input:checked + svg { animation: pop .35s ease-out }
+  @keyframes pop {
+    45% { transform: scale(1.16) rotate(6deg) }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scale svg { transition: none }
+}
+@media (max-width: 480px) {
+  #rating { margin: 15px -6px 0; padding: 13px 6px 10px }
+  #question { font-size: 1.35rem }
+  .rating-feedback { font-size: .9rem }
+  .scale { gap: 2px }
+  .scale label:has(:checked)::after { width: 19px; height: 19px; right: -3px }
+}
+@media (max-width: 370px) {
+  #rating { background-image: none }
+  .scale span { font-size: .8125rem }
+}

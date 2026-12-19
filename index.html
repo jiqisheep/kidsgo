@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KidsGo | Atlanta kids’ events</title>
+<link rel="icon" type="image/svg+xml" href="images/kidsgo-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ratings.css">
+</head>
+<body>
+<header>
+<a href="./" class="brand" aria-label="KidsGo home">
+  <img src="images/kidsgo.svg" alt="KidsGo" width="2096" height="500">
+</a>
+<div class="location"><i data-icon="pin"></i>Atlanta, GA</div><button id="saved"><i data-icon="heart"></i>Saved <span id="count">0</span></button></header>
+<main>
+<section class="hero">
+<div class="intro"><h1>Atlanta kids’ <em>events</em></h1>
+<p>Find your family’s next adventure.</p>
+<label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Search events or venues" aria-label="Search events or venues"></label></div>
+<img src="images/atlanta.jpg" alt="Atlanta skyline from Piedmont Park">
+</section>
+<section class="tools"><h2 id="heading">Upcoming events</h2><b id="total" aria-live="polite"></b>
+<div class="filters"><label><i data-icon="calendar"></i><select aria-label="Date" id="when"><option value="">All dates</option><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next 7 days</option></select></label>
+<label><i data-icon="grid"></i><select aria-label="Category" id="type"><option value="">All categories</option></select></label>
+<button id="refresh" aria-label="Refresh events" title="Refresh events"><i data-icon="refresh"></i></button></div></section>
+<div id="status" role="status"></div><section id="events"></section>
+<footer>Events from <a href="https://www.atlantaparent.com/events/">Atlanta Parent</a> · Confirm details with the venue before visiting.
+<br><a href="https://commons.wikimedia.org/wiki/File:Piedmont_Park_04.jpg">Piedmont Park</a> by Atlantacitizen · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized and cropped</footer>
+</main>
+<dialog aria-labelledby="event-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="details"></div>
+</dialog>
+<template id="rating-template">
+  <section id="rating" aria-labelledby="question">
+    <h3 id="question">How fun was it?</h3>
+    <div class="rating-feedback">
+      <span id="rating-message" role="status">Tap a star to rate your visit.</span>
+      <button id="clear-rating" type="button" hidden>Clear rating</button>
+    </div>
+    <svg width="0" height="0" class="shapes" aria-hidden="true">
+      <defs>
+        <path id="star" d="M43 11Q50 -1 57 11L68 30 89 34Q102 37 93 48L78 64 81 85Q82 98 70 93L50 83 30 93Q18 98 19 85L22 64 7 48Q-2 37 11 34L32 30Z"/>
+        <g id="character">
+          <use href="#star" y="3" fill="var(--edge)" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+          <use href="#star" y="3" fill="var(--edge)"/>
+          <use href="#star" fill="var(--face)"/>
+          <path d="M40 27 46 16" stroke="white" stroke-width="5" opacity=".52" stroke-linecap="round"/>
+          <g fill="#ed4066" opacity=".48"><ellipse cx="29" cy="60" rx="6" ry="3.5"/><ellipse cx="71" cy="60" rx="6" ry="3.5"/></g>
+        </g>
+        <g id="eyes"><ellipse cx="37" cy="51" rx="3.6" ry="5.1"/><ellipse cx="63" cy="51" rx="3.6" ry="5.1"/></g>
+      </defs>
+    </svg>
+    <div class="scale" role="radiogroup" aria-labelledby="question">
+      <label>
+        <input type="radio" name="stars" value="1" aria-label="1 star, not fun">
+        <svg viewBox="-2 0 104 102" aria-hidden="true">
+          <use href="#character"/><use href="#eyes"/>
+          <path class="expression" d="M31 43l9-5m20 0 9 5M42 68q8-11 16 0"/>
+        </svg>
+        <b>1</b><span>Not fun</span>
+      </label>
+      <label>
+        <input type="radio" name="stars" value="2" aria-label="2 stars, a little fun">
+        <svg viewBox="-2 0 104 102" aria-hidden="true">
+          <use href="#character"/><use href="#eyes"/>
+          <path class="expression" d="M43 65q6-5 14-2"/>
+        </svg>
+        <b>2</b><span>A little</span>
+      </label>
+      <label>
+        <input type="radio" name="stars" value="3" aria-label="3 stars, okay">
+        <svg viewBox="-2 0 104 102" aria-hidden="true">
+          <use href="#character"/><use href="#eyes"/>
+          <path class="expression" d="M43 62q7 5 14 0"/>
+        </svg>
+        <b>3</b><span>Okay</span>
+      </label>
+      <label>
+        <input type="radio" name="stars" value="4" aria-label="4 stars, fun">
+        <svg viewBox="-2 0 104 102" aria-hidden="true">
+          <use href="#character"/><use href="#eyes"/>
+          <path class="expression" d="M40 60c3 11 17 11 20 0"/>
+        </svg>
+        <b>4</b><span>Fun</span>
+      </label>
+      <label>
+        <input type="radio" name="stars" value="5" aria-label="5 stars, loved it">
+        <svg viewBox="-2 0 104 102" aria-hidden="true">
+          <use href="#character"/>
+          <path class="expression" d="M30 52q6-12 12 0m16 0q6-12 12 0"/>
+          <path d="M38 60q12 2 24 0c-1 19-23 19-24 0Z"/>
+          <path fill="#ff7e92" d="M43 70q7-7 14 0-7 7-14 0"/>
+        </svg>
+        <b>5</b><span>Loved it!</span>
+      </label>
+    </div>
+  </section>
+</template>
+<script src="feed.js"></script><script src="photos.js"></script><script src="ratings.js"></script><script src="app.js"></script>
+</body>
+</html>

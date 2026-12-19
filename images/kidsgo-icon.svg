@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -12 450 450" width="450" height="450" role="img" aria-labelledby="title">
+  <title id="title">KidsGo high five</title>
+  <g id="high-five">
+    <path fill="#ff7518" d="M119 361C96 346 54 348 28 336C5 325-5 301 4 279C13 257 36 249 59 255L105 270C113 273 117 265 110 259L29 193C7 175 5 149 21 130C38 110 65 111 85 130L143 190C150 197 158 192 153 183L98 97C82 72 88 46 110 33C132 20 157 28 171 52L220 142C224 150 234 147 231 137L205 60C196 32 208 9 232 2C257-5 280 8 288 36L316 146C319 157 328 157 333 147L345 123C357 99 384 90 407 102C429 113 438 138 428 162L413 201C398 241 410 289 388 339C365 392 314 425 254 425C190 425 158 384 119 361Z"/>
+    <g transform="translate(247 232) rotate(-20)" fill="#251e45">
+      <ellipse cx="-46" rx="17" ry="21"/>
+      <ellipse cx="46" rx="17" ry="21"/>
+      <path d="M-56 54C-36 104 36 104 56 54" fill="none" stroke="#251e45" stroke-width="25" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
