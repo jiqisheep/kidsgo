@@ -1,4 +1,37 @@
 const eventLimit = 20;
+const decode = text => new DOMParser().parseFromString(String(text).replaceAll('<','&lt;'),'text/html').body.textContent.trim();
+
+// The calendar uses the same slug for repeat dates of one activity.
+function activityId(event) {
+  const slug = new URL(event.url).pathname.match(/^\/event\/([^/]+)/)?.[1];
+  return slug === 'wild-encounter-goat-painting-experience-3' ? 'petting-zoo-painters' : slug || String(event.id);
+}
+
+function categoryFor(e){
+ const s=e.title+' '+e.venue;
+ if(/tea\b|brunch|breakfast|cookie|food/i.test(s))return 1;
+ if(/storytime|santa/i.test(s))return 3;
+ if(/zoo|animal|garden|nature/i.test(s))return 2;
+ if(/choir|ballet|nutcracker|dance/i.test(s))return 0;
+ if(/museum|lego|craft|play|science/i.test(s))return 3;
+ if(/orchestra|symphony|music|theat|concert|carol|jazz/i.test(s))return 0;
+ return 4;
+}
+
+function upcoming(data){
+ const time=now(), seen=new Set(), list=[];
+ for(const record of data){
+  if(!/^atlanta$/i.test(record.city?.trim())||!isCurrent(record,time)||!/^https:\/\/www\.atlantaparent\.com\//.test(record.url))continue;
+  const e={...record,title:decode(record.title),venue:decode(record.venue)};
+  const key=e.title+'|'+e.venue;
+  if(seen.has(key)||/adults only|ages 18\+|21\+ only/i.test(e.description))continue;
+  seen.add(key);
+  e.category=categoryFor(e);
+  list.push(e);
+ }
+ return list.slice(0,eventLimit);
+}
+
 const atlantaClock = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York', hourCycle: 'h23',
   year: 'numeric', month: '2-digit', day: '2-digit',

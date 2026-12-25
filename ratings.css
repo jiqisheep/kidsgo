@@ -18,7 +18,7 @@
   font-size: .96rem;
   font-weight: 750;
 }
-#clear-rating {
+.rating-feedback button {
   position: relative;
   padding: 0;
   min-height: 28px;
@@ -28,7 +28,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-#clear-rating::after { content: ""; position: absolute; inset: -8px 0 }
+.rating-feedback button::after { content: ""; position: absolute; inset: -8px 0 }
 .shapes { position: absolute }
 .scale {
   display: grid;
@@ -85,7 +85,7 @@
   background: var(--purple) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 9-10' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
 }
 .scale label:has(:focus-visible), dialog :is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
-#clear-rating[hidden] { display: none }
+.rating-feedback button[hidden] { display: none }
 @media (prefers-reduced-motion: no-preference) {
   .scale input:checked + svg { animation: pop .35s ease-out }
   @keyframes pop {

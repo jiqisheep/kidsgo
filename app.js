@@ -12,37 +12,13 @@ function icon(name){
  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 }
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
-const decode = text => new DOMParser().parseFromString(String(text).replaceAll('<','&lt;'),'text/html').body.textContent.trim();
 const escapeHTML = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const categories=['Music & shows','Food & drink','Animals & nature','Museums & play','Festivals & more'];
 categories.forEach(c=>$('type').add(new Option(c)));
-function categoryFor(e){
- const s=e.title+' '+e.venue;
- if(/tea\b|brunch|breakfast|cookie|food/i.test(s))return 1;
- if(/storytime|santa/i.test(s))return 3;
- if(/zoo|animal|garden|nature/i.test(s))return 2;
- if(/choir|ballet|nutcracker|dance/i.test(s))return 0;
- if(/museum|lego|craft|play|science/i.test(s))return 3;
- if(/orchestra|symphony|music|theat|concert|carol|jazz/i.test(s))return 0;
- return 4;
-}
 const format = t => new Date(day(t)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 function hours(e){
  const [h,m]=e.start.slice(11,16).split(':');
  return e.all||h==='00'&&m==='00'?'See schedule':(h%12||12)+':'+m+(h>=12?' PM':' AM');
-}
-function upcoming(data){
- const time=now(), seen=new Set(), list=[];
- for(const record of data){
-  if(!/^atlanta$/i.test(record.city?.trim())||!isCurrent(record,time)||!/^https:\/\/www\.atlantaparent\.com\//.test(record.url))continue;
-  const e={...record,title:decode(record.title),venue:decode(record.venue)};
-  const key=e.title+'|'+e.venue;
-  if(seen.has(key)||/adults only|ages 18\+|21\+ only/i.test(e.description))continue;
-  seen.add(key);
-  e.category=categoryFor(e);
-  list.push(e);
- }
- return list.slice(0,eventLimit);
 }
 function matchesDate(e,today){
  const date=new Date(today+'T12:00:00Z');

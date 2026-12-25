@@ -26,8 +26,56 @@
 <label><i data-icon="grid"></i><select aria-label="Category" id="type"><option value="">All categories</option></select></label>
 <button id="refresh" aria-label="Refresh events" title="Refresh events"><i data-icon="refresh"></i></button></div></section>
 <div id="status" role="status"></div><section id="events"></section>
+<section class="sources-section" aria-labelledby="sources-title">
+  <div class="sources-heading">
+    <div>
+      <p class="eyebrow">More ways to plan</p>
+      <h2 id="sources-title">Atlanta family sources</h2>
+    </div>
+    <p>Local calendars, neighborhood guides and activity maps worth bookmarking.</p>
+  </div>
+  <div class="source-grid">
+    <a class="source-card" href="https://www.atlantaparent.com/" target="_blank" rel="noopener">
+      <span class="source-kicker">Parenting magazine</span><strong>Atlanta Parent</strong>
+      <span>Weekly Things to Do roundups, seasonal guides, camps and family directories.</span>
+    </a>
+    <a class="source-card" href="https://eats.macaronikid.com/locations" target="_blank" rel="noopener">
+      <span class="source-kicker">Hyper-local newsletter</span><strong>Macaroni KID</strong>
+      <span>Buckhead–Midtown–Brookhaven and Sandy Springs–Dunwoody editions for neighborhood storytimes, freebies and family deals.</span>
+    </a>
+    <a class="source-card" href="https://discoveratlanta.com/events/family/" target="_blank" rel="noopener">
+      <span class="source-kicker">Citywide guide</span><strong>Discover Atlanta</strong>
+      <span>Family-friendly festivals, cultural celebrations and landmark events across metro Atlanta.</span>
+    </a>
+    <a class="source-card" href="https://www.eventbrite.com/d/ga--atlanta/kids-events/" target="_blank" rel="noopener">
+      <span class="source-kicker">Classes & pop-ups</span><strong>Eventbrite Atlanta</strong>
+      <span>One-off art, cooking, STEM workshops and smaller community events.</span>
+    </a>
+    <a class="source-card" href="https://secretatlanta.co/" target="_blank" rel="noopener">
+      <span class="source-kicker">City guide</span><strong>Secret Atlanta</strong>
+      <span>Immersive experiences, pop-ups and weekend outing ideas for families.</span>
+    </a>
+    <a class="source-card" href="https://atlanta.kidsoutandabout.com/homepage" target="_blank" rel="noopener">
+      <span class="source-kicker">Calendar & directory</span><strong>Kids Out and About</strong>
+      <span>Events organized by date and age, plus free activities, camps and venues.</span>
+    </a>
+    <a class="source-card" href="https://atlantamom.com/" target="_blank" rel="noopener">
+      <span class="source-kicker">Local parent guide</span><strong>Atlanta Mom</strong>
+      <span>Seasonal festivals, exhibitions and weekend family activities around the metro area.</span>
+    </a>
+    <a class="source-card" href="https://funradar.app/cities/atlanta" target="_blank" rel="noopener">
+      <span class="source-kicker">Activity map</span><strong>funradar.app</strong>
+      <span>Map playgrounds, splash pads, parks, libraries, museums and other kid-friendly places.</span>
+    </a>
+    <a class="source-card" href="https://familyactivitiesatlanta.com/" target="_blank" rel="noopener">
+      <span class="source-kicker">Attractions guide</span><strong>Family Activities of Atlanta</strong>
+      <span>Everyday outing ideas and permanent family attractions across Greater Atlanta.</span>
+    </a>
+  </div>
+</section>
 <footer>Events from <a href="https://www.atlantaparent.com/events/">Atlanta Parent</a> · Confirm details with the venue before visiting.
-<br><a href="https://commons.wikimedia.org/wiki/File:Piedmont_Park_04.jpg">Piedmont Park</a> by Atlantacitizen · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized and cropped</footer>
+<br><a href="https://commons.wikimedia.org/wiki/File:Piedmont_Park_04.jpg">Piedmont Park</a> by Atlantacitizen · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized and cropped
+</footer>
 </main>
 <dialog aria-labelledby="event-title">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
@@ -38,6 +86,7 @@
     <h3 id="question">How fun was it?</h3>
     <div class="rating-feedback">
       <span id="rating-message" role="status">Tap a star to rate your visit.</span>
+      <button id="sync-rating" type="button" hidden>Retry</button>
       <button id="clear-rating" type="button" hidden>Clear rating</button>
     </div>
     <svg width="0" height="0" class="shapes" aria-hidden="true">
