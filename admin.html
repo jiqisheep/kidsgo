@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Event ratings | KidsGo Admin</title>
+  <link rel="icon" type="image/svg+xml" href="images/kidsgo-icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="feed.js"></script>
+  <script defer src="ratings.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./" class="brand" aria-label="KidsGo home"><img src="images/kidsgo.svg" alt="KidsGo" width="2096" height="500"></a>
+    <a class="events-link" href="./">All events</a>
+    <button type="button" id="logout" hidden>Sign out</button>
+  </header>
+  <main>
+    <form id="login" hidden>
+      <img src="images/kidsgo-icon.svg" alt="" width="72" height="72">
+      <h1>Admin sign in</h1>
+      <p>Sign in to see event ratings.</p>
+      <label for="access-key">Admin key</label>
+      <input id="access-key" type="password" required autocomplete="current-password">
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="notice" role="status">Checking access…</p>
+    <button type="button" id="retry" hidden>Try again</button>
+    <section id="dashboard" hidden>
+      <div class="headline">
+        <h1>Event <em>ratings</em></h1>
+        <button id="refresh" type="button" aria-label="Refresh ratings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+      <div class="picker">
+        <div id="thumbnail"></div>
+        <div class="choose">
+          <label for="activity">Choose an event</label>
+          <select id="activity"></select>
+          <p id="venue"></p>
+        </div>
+      </div>
+      <div id="report" aria-live="polite" aria-atomic="true">
+        <dl class="metrics">
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6m8 6V4m8 16v-9M2 10h20"/></svg>Mean</dt>
+            <dd id="mean"></dd><dd>Average stars</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>Mode</dt>
+            <dd id="mode"></dd><dd id="mode-note">Most common score</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m18-14v14M3 12h18"/><path d="M8 9v6m8-6v6"/></svg>Range</dt>
+            <dd id="range"></dd><dd id="range-note">Highest minus lowest</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="18" cy="4" r="2"/></svg>Variance</dt>
+            <dd id="variance"></dd><dd>Population variance</dd>
+          </div>
+        </dl>
+        <section class="distribution" aria-labelledby="breakdown">
+          <div class="headline"><h2 id="breakdown">Rating breakdown</h2><strong id="sample-size"></strong></div>
+          <p id="empty" hidden>No ratings yet. The first rating will appear here.</p>
+          <ol id="bars" reversed></ol>
+        </section>
+      </div>
+      <footer id="scope">One rating per browser for each event, including repeat dates. Changing a rating replaces the previous score.</footer>
+    </section>
+  </main>
+</body>
+</html>

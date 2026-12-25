@@ -1,4 +1,7 @@
 const eventLimit = 20;
+// The public Pages site is static. Never send votes or credentials to
+// another project on the same github.io domain.
+const deviceOnly = location.hostname.endsWith('.github.io');
 const decode = text => new DOMParser().parseFromString(String(text).replaceAll('<','&lt;'),'text/html').body.textContent.trim();
 
 // The calendar uses the same slug for repeat dates of one activity.

@@ -1,0 +1,5 @@
+.local/
+*.sqlite
+*.sqlite-*
+admin-key.txt
+.DS_Store

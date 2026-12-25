@@ -9,9 +9,8 @@ const temporaryRatings = new Map();
 const savingRatings = new Map();
 
 function ratingRecord(key) {
-  if (temporaryRatings.has(key)) return temporaryRatings.get(key);
   try {
-    const record = JSON.parse(localStorage.getItem(key));
+    const record = temporaryRatings.has(key) ? temporaryRatings.get(key) : JSON.parse(localStorage.getItem(key));
     if (Number.isInteger(record) && record >= 1 && record <= 5) return {stars: record};
     if (record?.receipt && (record.stars === null ||
         (Number.isInteger(record.stars) && record.stars >= 1 && record.stars <= 5))) return record;
@@ -45,6 +44,10 @@ function storeRating(key, record) {
 
 function submitRating(event, stars) {
   const key = ratingKey(event);
+  if (deviceOnly) {
+    storeRating(key, stars);
+    return;
+  }
   const previous = ratingRecord(key);
   if (!stars && !previous.receipt) return storeRating(key, null);
   const receipt = previous.receipt || crypto.randomUUID();
@@ -85,10 +88,11 @@ function createRatingPanel(event) {
     const busy = savingRatings.has(key);
     for (const choice of choices) choice.checked = Number(choice.value) === stars;
     clear.hidden = !stars;
-    sync.hidden = busy || synced || (!stars && !receipt);
+    sync.hidden = deviceOnly || busy || synced || (!stars && !receipt);
     sync.textContent = receipt ? 'Retry' : 'Add to totals';
     if (busy) message.textContent = stars ? 'Saving…' : 'Clearing…';
     else if (!stars) message.textContent = receipt ? 'Could not clear online.' : prompt;
+    else if (deviceOnly) message.textContent = stars + ' out of 5' + (temporaryRatings.has(key) ? ' (this visit only)' : ' saved on this device!');
     else if (!synced) message.textContent = 'Only on this device.';
     else message.textContent = stars + ' out of 5 saved!';
   }
