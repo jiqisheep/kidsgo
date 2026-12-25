@@ -24,7 +24,10 @@ export function openDatabase(file) {
       const statement = db.prepare(sql);
       return {
         all: () => ({results: statement.all()}),
-        bind: (...args) => ({run: () => statement.run(...args)})
+        bind: (...args) => ({
+          run: () => statement.run(...args),
+          all: () => ({results: statement.all(...args)})
+        })
       };
     },
     close: () => db.close()

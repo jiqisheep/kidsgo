@@ -7,11 +7,10 @@
   <title>Event ratings | KidsGo Admin</title>
   <link rel="icon" type="image/svg+xml" href="images/kidsgo-icon.svg">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
-  <script defer src="feed.js?v=c3b85bf"></script>
-  <script defer src="ratings.js?v=c3b85bf"></script>
+  <link rel="stylesheet" href="admin.css?v=shared1">
+  <script defer src="feed.js?v=shared1"></script>
   <script defer src="photos.js"></script>
-  <script defer src="admin.js"></script>
+  <script defer src="admin.js?v=shared1"></script>
 </head>
 <body>
   <header>
@@ -33,6 +32,10 @@
     <section id="dashboard" hidden>
       <div class="headline">
         <h1>Event <em>ratings</em></h1>
+        <span id="shared" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+          All devices
+        </span>
         <button id="refresh" type="button" aria-label="Refresh ratings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
           <span>Refresh</span>

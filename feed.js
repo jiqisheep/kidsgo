@@ -1,7 +1,20 @@
 const eventLimit = 20;
-// The public Pages site is static. Never send votes or credentials to
-// another project on the same github.io domain.
-const deviceOnly = location.hostname.endsWith('.github.io');
+// Only the published KidsGo site uses the shared service. The development
+// server keeps its own database and admin session on the local origin.
+const ratingsOrigin = location.origin === 'https://jiqisheep.github.io'
+  ? 'https://kidsgo-ratings.avidcypress64.chatgpt.site' : '';
+const ratingRefreshMs = 15000;
+
+async function sharedReports(activities) {
+  const url = new URL('/api/summary', ratingsOrigin);
+  for (const id of new Set(activities)) url.searchParams.append('event', id);
+  const response = await fetch(url, {
+    credentials: 'omit', referrerPolicy: 'origin', cache: 'no-store',
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error('Ratings unavailable');
+  return response.json();
+}
 const decode = text => new DOMParser().parseFromString(String(text).replaceAll('<','&lt;'),'text/html').body.textContent.trim();
 
 // The calendar uses the same slug for repeat dates of one activity.

@@ -44,22 +44,23 @@ function storeRating(key, record) {
 
 function submitRating(event, stars) {
   const key = ratingKey(event);
-  if (deviceOnly) {
-    storeRating(key, stars);
-    return;
-  }
   const previous = ratingRecord(key);
   if (!stars && !previous.receipt) return storeRating(key, null);
   const receipt = previous.receipt || crypto.randomUUID();
-  const data = {activity: activityId(event), title: event.title, venue: event.venue, stars, receipt};
+  const data = {activity: activityId(event), stars, receipt};
   // Preserve the order of rapid taps, including a clear immediately after a vote.
   const task = (savingRatings.get(key) || Promise.resolve()).then(async () => {
     let synced = false;
     try {
-      const response = await fetch('/api/ratings', {
-        method: stars ? 'PUT' : 'DELETE',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data), keepalive: true, signal: AbortSignal.timeout(10000)
+      const request = ratingsOrigin ? {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'origin',
+        body: JSON.stringify(data)
+      } : {
+        method: stars ? 'PUT' : 'DELETE', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...data, title: event.title, venue: event.venue})
+      };
+      const response = await fetch(ratingsOrigin + '/api/ratings', {
+        ...request, keepalive: true, signal: AbortSignal.timeout(10000)
       });
       synced = response.ok && (await response.json()).ok;
     } catch { /* Leave a retryable local choice. */ }
@@ -68,9 +69,38 @@ function submitRating(event, stars) {
     const current = ratingRecord(key);
     if (current.receipt !== receipt || current.stars !== stars) return;
     storeRating(key, !stars && synced ? null : {stars, receipt, synced});
+    const panel = document.querySelector('dialog[open] #rating');
+    if (synced && panel?.dataset.ratingKey === key) panel.dispatchEvent(new Event('ratingsaved'));
   });
   savingRatings.set(key, task);
   storeRating(key, {stars, receipt, synced: false});
+}
+
+function watchCommunityRating(panel, activity) {
+  const line = panel.querySelector('.community');
+  line.hidden = false;
+  let revision = 0;
+  async function refresh() {
+    const current = ++revision;
+    try {
+      const [report] = await sharedReports([activity]);
+      if (current !== revision) return;
+      line.textContent = report.total
+        ? '★ ' + report.mean.toFixed(1) + ' / 5 · ' + report.total + (report.total === 1 ? ' rating' : ' ratings') + ' across all devices'
+        : 'No shared ratings yet';
+    } catch {
+      if (current === revision) line.textContent = 'Shared ratings unavailable right now';
+    }
+  }
+  const onVisible = () => { if (!document.hidden) refresh(); };
+  const timer = setInterval(onVisible, ratingRefreshMs);
+  document.addEventListener('visibilitychange', onVisible);
+  document.querySelector('dialog').addEventListener('close', () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', onVisible);
+  }, {once: true});
+  panel.addEventListener('ratingsaved', refresh);
+  refresh();
 }
 
 function createRatingPanel(event) {
@@ -81,20 +111,20 @@ function createRatingPanel(event) {
   const message = panel.querySelector('#rating-message');
   const clear = panel.querySelector('#clear-rating');
   const sync = panel.querySelector('#sync-rating');
-  const prompt = message.textContent;
+  const prompt = ratingsOrigin ? 'Tap a star to share your rating.' : message.textContent;
+  if (ratingsOrigin) watchCommunityRating(panel, activityId(event));
 
   function show() {
     const {stars, receipt, synced} = ratingRecord(key);
     const busy = savingRatings.has(key);
     for (const choice of choices) choice.checked = Number(choice.value) === stars;
     clear.hidden = !stars;
-    sync.hidden = deviceOnly || busy || synced || (!stars && !receipt);
+    sync.hidden = busy || synced || (!stars && !receipt);
     sync.textContent = receipt ? 'Retry' : 'Add to totals';
     if (busy) message.textContent = stars ? 'Saving…' : 'Clearing…';
     else if (!stars) message.textContent = receipt ? 'Could not clear online.' : prompt;
-    else if (deviceOnly) message.textContent = stars + ' out of 5' + (temporaryRatings.has(key) ? ' (this visit only)' : ' saved on this device!');
     else if (!synced) message.textContent = 'Only on this device.';
-    else message.textContent = stars + ' out of 5 saved!';
+    else message.textContent = stars + (ratingsOrigin ? ' out of 5 shared!' : ' out of 5 saved!');
   }
 
   panel.addEventListener('ratingchange', show);

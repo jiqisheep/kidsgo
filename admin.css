@@ -11,6 +11,8 @@ h2 { font-size: 1.42rem; letter-spacing: -.02em }
 .headline { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 #refresh { color: #5c32cb; padding: 0 16px }
+#shared { margin-left: auto; display: flex; align-items: center; gap: 6px; color: #087456; font-weight: 850; white-space: nowrap }
+#shared svg { width: 18px; height: 18px }
 #refresh:disabled { opacity: .6; cursor: wait }
 @media (prefers-reduced-motion:no-preference) {
   #refresh:disabled svg { animation: spin 1.5s linear infinite }
@@ -66,6 +68,9 @@ footer { margin: 16px 0 32px; line-height: 1.5 }
   #thumbnail { display: none }
 }
 @media (max-width: 540px) {
+  #shared { font-size: .86rem; gap: 4px }
+  #dashboard > .headline { gap: 8px; flex-wrap: wrap }
+  #dashboard h1 { font-size: clamp(1.4rem, 6.7vw, 2rem) }
   header { gap: 12px; margin-bottom: 20px; font-size: .9rem }
   .brand { max-width: 146px }
   header button { padding: 0 9px }

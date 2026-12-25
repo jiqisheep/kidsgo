@@ -7,33 +7,24 @@ let preferred = '';
 let loading = false;
 let signedIn = false;
 
-// A static site can read only this browser's one current vote per event.
-// Never present that one response as the aggregate from the private server.
-function deviceReport(event) {
-  if (!event) return;
-  const {stars} = ratingRecord(ratingKey(event));
-  if (!stars) return;
-  return {
-    total: 1, counts: [1, 2, 3, 4, 5].map(score => Number(score === stars)),
-    mean: stars, modes: [stars], min: stars, max: stars, range: 0, variance: 0
-  };
-}
-
 function showReport() {
   const selected = picker.value;
   const listing = calendar.find(event => activityId(event) === selected);
-  const item = deviceOnly ? deviceReport(listing) : reports.get(selected);
-  const total = item?.total || 0;
-  const counts = item?.counts || [0, 0, 0, 0, 0];
+  const item = reports.get(selected);
   el('venue').textContent = listing?.venue || item?.venue || '';
   const thumbnail = el('thumbnail');
-  thumbnail.replaceChildren();
-  if (listing) {
-    const photo = document.createElement('div');
-    photo.className = 'photo';
-    thumbnail.append(photo);
-    showEventImage(thumbnail, listing, true);
+  if (thumbnail.dataset.activity !== selected || !thumbnail.firstChild) {
+    thumbnail.dataset.activity = selected;
+    thumbnail.replaceChildren();
+    if (listing) {
+      const photo = document.createElement('div');
+      photo.className = 'photo';
+      thumbnail.append(photo);
+      showEventImage(thumbnail, listing, true);
+    }
   }
+  const total = item?.total || 0;
+  const counts = item?.counts || [0, 0, 0, 0, 0];
 
   el('mean').textContent = total ? item.mean.toFixed(2) : '—';
   el('variance').textContent = total ? item.variance.toFixed(2) : '—';
@@ -62,11 +53,11 @@ function showReport() {
 }
 
 function updatePicker() {
-  const options = new Map(reports);
-  if (deviceOnly) {
-    for (const event of calendar) {
-      if (deviceReport(event)) options.set(activityId(event), event);
-    }
+  const options = ratingsOrigin ? new Map() : new Map(reports);
+  // Start with events that have votes. Keep the current selection on refresh.
+  for (const event of calendar) {
+    const id = activityId(event);
+    if (reports.get(id)?.total) options.set(id, event);
   }
   for (const event of calendar) options.set(activityId(event), event);
   const titles = [...options.values()].map(event => event.title);
@@ -85,16 +76,17 @@ function updatePicker() {
 async function loadCalendar() {
   const date = day(now());
   const records = [];
+  let list = [];
   for (let page = 1; ; page++) {
-    const result = await fetchEventPage(date, page);
-    if (!signedIn) return [];
-    records.push(...result.records);
-    const list = upcoming(records);
-    if (!result.hasMore || list.length >= eventLimit) return list;
-    if (list.length) {
-      calendar = list;
-      updatePicker();
-      el('report').hidden = false;
+    try {
+      const result = await fetchEventPage(date, page);
+      records.push(...result.records);
+      list = upcoming(records);
+      if (!result.hasMore || list.length >= eventLimit) return list;
+    } catch (error) {
+      if (!list.length) throw error;
+      el('notice').textContent = 'Some events could not be loaded. Try refreshing.';
+      return list;
     }
   }
 }
@@ -115,50 +107,57 @@ async function refreshReports(updateCalendar = false) {
   loading = true;
   el('refresh').disabled = true;
   el('retry').hidden = true;
+  el('notice').textContent = '';
+  const previous = reports;
   try {
-    if (deviceOnly) {
-      el('scope').textContent = 'One rating per event on this browser. Changing your rating replaces your previous score.';
-      el('empty').textContent = 'You haven’t rated this event on this browser yet.';
-    } else {
-      const response = await fetch('/api/admin/ratings', {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+    if (!ratingsOrigin) {
+      const response = await fetch('/api/admin/ratings', {cache:'no-store', signal:AbortSignal.timeout(10000)});
       if (response.status === 401) return lock();
-      if (response.status === 403) {
-        lock();
-        el('login').hidden = true;
-        el('notice').textContent = 'Sign in with the site administrator account to view ratings.';
-        return;
-      }
       if (!response.ok) throw new Error();
       const data = await response.json();
       reports = new Map(data.map(item => [item.activity, item]));
+      signedIn = true;
     }
-    signedIn = true;
     el('login').hidden = true;
-    el('logout').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
+    el('logout').hidden = !signedIn;
     el('dashboard').hidden = false;
-    el('notice').textContent = deviceOnly ? 'This browser only. Shared totals require the private ratings server.' : '';
-    if (reports.size || calendar.length) updatePicker();
-    if (updateCalendar || !calendar.length) {
-      if (!reports.size && !calendar.length) {
-        picker.replaceChildren(new Option('Loading events…', ''));
-        picker.disabled = true;
-        el('report').hidden = true;
-      }
-      try {
-        const list = await loadCalendar();
-        if (signedIn) calendar = list;
-      } catch {
-        if (deviceOnly) el('notice').textContent = 'This browser only. The live calendar could not finish loading. Try refreshing.';
-        else if (signedIn) el('notice').textContent = calendar.length
-          ? 'Some calendar events could not be loaded. All saved ratings are included.'
-          : 'The live calendar is unavailable. Only rated events are listed.';
-      }
-      if (!signedIn) return;
-      updatePicker();
+    el('shared').hidden = !ratingsOrigin;
+    if (!calendar.length && !reports.size) {
+      picker.replaceChildren(new Option('Loading events…', ''));
+      picker.disabled = true;
+      el('report').hidden = true;
     }
-    el('report').hidden = false;
+    if (updateCalendar || !calendar.length) {
+      try {
+        const events = await loadCalendar();
+        if (!signedIn && !ratingsOrigin) return;
+        calendar = events;
+      } catch {
+        if (!calendar.length && !reports.size) {
+          el('notice').textContent = 'Could not load events. Please try again.';
+          picker.replaceChildren(new Option('Calendar unavailable', ''));
+          el('retry').hidden = false;
+          return;
+        }
+        el('notice').textContent = 'The live calendar is unavailable. Showing the last event list.';
+      }
+    }
+    if (ratingsOrigin) {
+      const data = calendar.length ? await sharedReports(calendar.map(activityId)) : [];
+      reports = new Map(data.map(item => [item.activity, item]));
+    }
+    // Background updates leave the open menu and screen reader focus alone.
+    if (updateCalendar || picker.disabled || !picker.value || !ratingsOrigin) updatePicker();
+    else if (JSON.stringify(previous.get(picker.value)) !== JSON.stringify(reports.get(picker.value))) showReport();
+    el('report').hidden = !picker.value;
   } catch {
-    el('notice').textContent = 'Could not refresh ratings. Check that the KidsGo ratings server is running.';
+    el('notice').textContent = reports.size ? 'Ratings could not refresh. Showing the last totals.' :
+      'Could not load ratings. Please try again.';
+    if (!reports.size) {
+      picker.replaceChildren(new Option('Ratings unavailable', ''));
+      picker.disabled = true;
+      el('report').hidden = true;
+    }
     el('retry').hidden = false;
   } finally {
     loading = false;
@@ -199,5 +198,10 @@ picker.onchange = () => { preferred = picker.value; showReport(); };
 el('refresh').onclick = el('retry').onclick = () => refreshReports(true);
 window.addEventListener('pageshow', () => refreshReports(true));
 document.addEventListener('visibilitychange', () => {
-  if (signedIn && !document.hidden) refreshReports();
+  if ((signedIn || ratingsOrigin) && !document.hidden) refreshReports();
 });
+if (ratingsOrigin) {
+  setInterval(() => {
+    if (!document.hidden && calendar.length) refreshReports();
+  }, ratingRefreshMs);
+}
